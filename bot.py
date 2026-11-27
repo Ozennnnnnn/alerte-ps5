@@ -7,7 +7,7 @@ import time
 
 import requests
 
-BUDGET_MAX = 5000.0  # en euros
+BUDGET_MAX = 549.0 # en euros
 
 PRODUITS = {
     "Fnac - PS5 Slim Digital": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Digital-Blanc/a21985466/w-4",
