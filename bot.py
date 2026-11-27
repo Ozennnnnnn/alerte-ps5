@@ -7,7 +7,7 @@ import time
 
 import requests
 
-BUDGET_MAX = 549.0  # en euros
+BUDGET_MAX = 559,99  # en euros
 
 PRODUITS = {
     "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
