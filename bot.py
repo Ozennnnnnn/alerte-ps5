@@ -18,12 +18,12 @@ import requests
 
 BUDGET_MAX = 549.0  # en euros
 
-# Colle ici les pages produit à surveiller : "Nom": "URL"
 PRODUITS = {
     "Fnac - PS5 Slim Digital": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Digital-Blanc/a21985466/w-4",
     "Fnac - PS5 Slim Standard": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Standard-Blanc-et-Noir/a22038413/w-4",
     "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
     "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
+}
 }
 }
 
