@@ -25,7 +25,6 @@ PRODUITS = {
     "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
 }
 }
-}
 
 TOKEN = os.environ.get("9089020097:AAHnjwFqETo_Q5tql5ZQQojW-9xcHCrJ-ok", "")
 CHAT_ID = os.environ.get("5765678240", "")
