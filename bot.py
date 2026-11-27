@@ -14,6 +14,10 @@ PRODUITS = {
     "Fnac - PS5 Slim Standard": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Standard-Blanc-et-Noir/a22038413/w-4",
     "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
     "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
+    "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
+    "Leclerc - PS5 Slim Standard + manette": "https://www.e.leclerc/fp/offre-exclu-web-console-playstation-5-edition-standard-modele-slim-manette-sans-fil-dualsense-midnight-black-eur-ps5-3701439607637",
+    "Carrefour - PS5 Pro 2 To (test)": "https://www.carrefour.fr/p/pack-console-ps5-pro-2-to-ea-sports-fc-26-sony-0711719024118",
+}
 }
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
