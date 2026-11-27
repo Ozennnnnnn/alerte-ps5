@@ -13,16 +13,19 @@ BUDGET_MAX = 549.0  # en euros
 PRODUITS = {
     "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
     "Leclerc - PS5 Slim Standard + manette": "https://www.e.leclerc/fp/offre-exclu-web-console-playstation-5-edition-standard-modele-slim-manette-sans-fil-dualsense-midnight-black-eur-ps5-3701439607637",
-    "Carrefour - PS5 Pro 2 To": "https://www.carrefour.fr/p/pack-console-ps5-pro-2-to-ea-sports-fc-26-sony-0711719024118",
-    "Fnac - PS5 Slim Standard Fortnite": "https://www.fnac.com/Pack-Console-Sony-PS5-Slim-Standard-Fortnite-Flowering-Chaos-Edition-limitee-Blanc/a22217730/w-4",
 }
 
-# Pages lues via leur texte (bouton "Ajouter au panier" ou mention de rupture)
+# Pages lues via leur texte
 PAGES_TEXTE = {
     "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
 }
 MOTS_DISPO = ["ajouter au panier"]
 MOTS_RUPTURE = ["épuisé", "rupture de stock", "bientôt disponible", "sold out"]
+TERMES_DIAG = [
+    "épuisé", "rupture de stock", "bientôt disponible", "ajouter au panier",
+    "out_of_stock", "outofstock", "instock", "in_stock", "availability",
+    "stockstatus", "sold out",
+]
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -107,6 +110,20 @@ def verifier(url):
     return meilleur
 
 
+def extraits(texte, terme, n=3, rayon=90):
+    """Quelques morceaux de texte autour d'un mot, pour le diagnostic."""
+    res = []
+    debut = 0
+    while len(res) < n:
+        i = texte.find(terme, debut)
+        if i == -1:
+            break
+        morceau = texte[max(0, i - rayon): i + len(terme) + rayon]
+        res.append(morceau.replace("\n", " "))
+        debut = i + len(terme)
+    return res
+
+
 def verifier_texte(url):
     """True si 'Ajouter au panier' est présent sans mot de rupture."""
     r = requests.get(url, headers=HEADERS, timeout=20)
@@ -115,6 +132,12 @@ def verifier_texte(url):
     dispo = [m for m in MOTS_DISPO if m in texte]
     rupture = [m for m in MOTS_RUPTURE if m in texte]
     print(f"   diag : {len(r.text)} octets, dispo={dispo}, rupture={rupture}")
+    for terme in TERMES_DIAG:
+        n = texte.count(terme)
+        if n:
+            print(f"   [{terme}] x{n}")
+            for e in extraits(texte, terme):
+                print("      ...", e)
     return bool(dispo) and not rupture
 
 
