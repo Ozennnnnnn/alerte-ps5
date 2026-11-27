@@ -32,11 +32,12 @@ def telegram(message):
     if not TOKEN or not CHAT_ID:
         print("[Telegram non configuré]", message)
         return
-    requests.post(
+    r = requests.post(
         f"https://api.telegram.org/bot{TOKEN}/sendMessage",
         data={"chat_id": CHAT_ID, "text": message},
         timeout=15,
     )
+    print("Telegram :", r.status_code, r.text)
 
 
 def charger_etat():
