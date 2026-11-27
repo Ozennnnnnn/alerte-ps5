@@ -20,12 +20,15 @@ BUDGET_MAX = 549.0  # en euros
 
 # Colle ici les pages produit à surveiller : "Nom": "URL"
 PRODUITS = {
-    "PS5 - exemple 1": "https://www.exemple1.fr/ps5-slim",
-    "PS5 - exemple 2": "https://www.exemple2.fr/ps5-digital",
+    "Fnac - PS5 Slim Digital": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Digital-Blanc/a21985466/w-4",
+    "Fnac - PS5 Slim Standard": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Standard-Blanc-et-Noir/a22038413/w-4",
+    "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
+    "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
+}
 }
 
-TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
-CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOKEN = os.environ.get("9089020097:AAHnjwFqETo_Q5tql5ZQQojW-9xcHCrJ-ok", "")
+CHAT_ID = os.environ.get("5765678240", "")
 STATE_FILE = "state.json"
 HEADERS = {
     "User-Agent": (
