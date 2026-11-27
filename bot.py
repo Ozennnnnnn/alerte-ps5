@@ -9,23 +9,11 @@ import requests
 
 BUDGET_MAX = 549.0  # en euros
 
-# Sites lus via leurs données de prix (JSON-LD)
 PRODUITS = {
+    "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
     "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
     "Leclerc - PS5 Slim Standard + manette": "https://www.e.leclerc/fp/offre-exclu-web-console-playstation-5-edition-standard-modele-slim-manette-sans-fil-dualsense-midnight-black-eur-ps5-3701439607637",
 }
-
-# Pages lues via leur texte
-PAGES_TEXTE = {
-    "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
-}
-MOTS_DISPO = ["ajouter au panier"]
-MOTS_RUPTURE = ["épuisé", "rupture de stock", "bientôt disponible", "sold out"]
-TERMES_DIAG = [
-    "épuisé", "rupture de stock", "bientôt disponible", "ajouter au panier",
-    "out_of_stock", "outofstock", "instock", "in_stock", "availability",
-    "stockstatus", "sold out",
-]
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -102,7 +90,9 @@ def verifier(url):
             continue
         for offre in parcourir(data):
             prix = lire_prix(offre.get("price") or offre.get("lowPrice"))
-            en_stock = "InStock" in str(offre.get("availability", ""))
+            dispo = str(offre.get("availability", ""))
+            print(f"   offre : prix={prix} dispo={dispo}")
+            en_stock = "InStock" in dispo or "LimitedAvailability" in dispo
             if prix is None or not en_stock:
                 continue
             if meilleur is None or prix < meilleur:
@@ -110,40 +100,8 @@ def verifier(url):
     return meilleur
 
 
-def extraits(texte, terme, n=3, rayon=90):
-    """Quelques morceaux de texte autour d'un mot, pour le diagnostic."""
-    res = []
-    debut = 0
-    while len(res) < n:
-        i = texte.find(terme, debut)
-        if i == -1:
-            break
-        morceau = texte[max(0, i - rayon): i + len(terme) + rayon]
-        res.append(morceau.replace("\n", " "))
-        debut = i + len(terme)
-    return res
-
-
-def verifier_texte(url):
-    """True si 'Ajouter au panier' est présent sans mot de rupture."""
-    r = requests.get(url, headers=HEADERS, timeout=20)
-    r.raise_for_status()
-    texte = r.text.lower()
-    dispo = [m for m in MOTS_DISPO if m in texte]
-    rupture = [m for m in MOTS_RUPTURE if m in texte]
-    print(f"   diag : {len(r.text)} octets, dispo={dispo}, rupture={rupture}")
-    for terme in TERMES_DIAG:
-        n = texte.count(terme)
-        if n:
-            print(f"   [{terme}] x{n}")
-            for e in extraits(texte, terme):
-                print("      ...", e)
-    return bool(dispo) and not rupture
-
-
 def une_passe():
     etat = charger_etat()
-
     for nom, url in PRODUITS.items():
         try:
             prix = verifier(url)
@@ -155,21 +113,6 @@ def une_passe():
             telegram(f"🎮 PS5 DISPO !\n{nom}\nPrix : {prix:.2f} €\n{url}")
         etat[url] = dans_le_budget  # on se ré-arme quand ce n'est plus dispo
         print(f"[{nom}] prix={prix} dans_le_budget={dans_le_budget}")
-
-    for nom, url in PAGES_TEXTE.items():
-        try:
-            dispo = verifier_texte(url)
-        except Exception as e:
-            print(f"[{nom}] erreur : {e}")
-            continue
-        if dispo and not etat.get(url):
-            telegram(
-                f"🎮 Retour en stock probable !\n{nom}\n"
-                f"Vérifie le prix (budget {BUDGET_MAX:.0f} €)\n{url}"
-            )
-        etat[url] = dispo
-        print(f"[{nom}] dispo={dispo}")
-
     sauver_etat(etat)
 
 
