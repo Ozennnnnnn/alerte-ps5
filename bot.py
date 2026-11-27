@@ -7,18 +7,22 @@ import time
 
 import requests
 
-BUDGET_MAX = 549.0 # en euros
+BUDGET_MAX = 549.0  # en euros
 
+# Sites lus via leurs données de prix (JSON-LD)
 PRODUITS = {
-    "Fnac - PS5 Slim Digital": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Digital-Blanc/a21985466/w-4",
-    "Fnac - PS5 Slim Standard": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Standard-Blanc-et-Noir/a22038413/w-4",
-    "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
-    "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
     "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
     "Leclerc - PS5 Slim Standard + manette": "https://www.e.leclerc/fp/offre-exclu-web-console-playstation-5-edition-standard-modele-slim-manette-sans-fil-dualsense-midnight-black-eur-ps5-3701439607637",
-    "Carrefour - PS5 Pro 2 To (test)": "https://www.carrefour.fr/p/pack-console-ps5-pro-2-to-ea-sports-fc-26-sony-0711719024118",
+    "Carrefour - PS5 Pro 2 To": "https://www.carrefour.fr/p/pack-console-ps5-pro-2-to-ea-sports-fc-26-sony-0711719024118",
+    "Fnac - PS5 Slim Standard Fortnite": "https://www.fnac.com/Pack-Console-Sony-PS5-Slim-Standard-Fortnite-Flowering-Chaos-Edition-limitee-Blanc/a22217730/w-4",
 }
+
+# Pages lues via leur texte (bouton "Ajouter au panier" ou mention de rupture)
+PAGES_TEXTE = {
+    "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
 }
+MOTS_DISPO = ["ajouter au panier"]
+MOTS_RUPTURE = ["épuisé", "rupture de stock", "bientôt disponible", "sold out"]
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -86,6 +90,7 @@ def verifier(url):
         r.text,
         flags=re.S | re.I,
     )
+    print(f"   diag : {len(r.text)} octets, {len(blocs)} bloc(s) JSON-LD")
     meilleur = None
     for bloc in blocs:
         try:
@@ -102,20 +107,46 @@ def verifier(url):
     return meilleur
 
 
+def verifier_texte(url):
+    """True si 'Ajouter au panier' est présent sans mot de rupture."""
+    r = requests.get(url, headers=HEADERS, timeout=20)
+    r.raise_for_status()
+    texte = r.text.lower()
+    dispo = [m for m in MOTS_DISPO if m in texte]
+    rupture = [m for m in MOTS_RUPTURE if m in texte]
+    print(f"   diag : {len(r.text)} octets, dispo={dispo}, rupture={rupture}")
+    return bool(dispo) and not rupture
+
+
 def une_passe():
     etat = charger_etat()
+
     for nom, url in PRODUITS.items():
         try:
             prix = verifier(url)
         except Exception as e:  # site down, bloqué, etc.
             print(f"[{nom}] erreur : {e}")
             continue
-
         dans_le_budget = prix is not None and prix <= BUDGET_MAX
         if dans_le_budget and not etat.get(url):
             telegram(f"🎮 PS5 DISPO !\n{nom}\nPrix : {prix:.2f} €\n{url}")
         etat[url] = dans_le_budget  # on se ré-arme quand ce n'est plus dispo
         print(f"[{nom}] prix={prix} dans_le_budget={dans_le_budget}")
+
+    for nom, url in PAGES_TEXTE.items():
+        try:
+            dispo = verifier_texte(url)
+        except Exception as e:
+            print(f"[{nom}] erreur : {e}")
+            continue
+        if dispo and not etat.get(url):
+            telegram(
+                f"🎮 Retour en stock probable !\n{nom}\n"
+                f"Vérifie le prix (budget {BUDGET_MAX:.0f} €)\n{url}"
+            )
+        etat[url] = dispo
+        print(f"[{nom}] dispo={dispo}")
+
     sauver_etat(etat)
 
 
