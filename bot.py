@@ -1,13 +1,4 @@
-"""Bot d'alerte PS5 -> Telegram. 100 % gratuit, aucune clé API de site requise.
-
-Principe : on lit les données structurées (JSON-LD schema.org) que la plupart
-des sites marchands mettent dans leurs pages produit (prix + disponibilité).
-Pas besoin de sélecteurs CSS propres à chaque site.
-
-Usage :
-    python bot.py            # une vérification (pour GitHub Actions)
-    python bot.py --boucle   # tourne en continu sur ton PC (toutes les 5 min)
-"""
+"""Bot d'alerte PS5 -> Telegram. 100 % gratuit, aucune clé API de site requise."""
 import json
 import os
 import re
@@ -24,10 +15,9 @@ PRODUITS = {
     "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
     "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
 }
-}
 
-TOKEN = os.environ.get("9089020097:AAHnjwFqETo_Q5tql5ZQQojW-9xcHCrJ-ok", "")
-CHAT_ID = os.environ.get("5765678240", "")
+TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 STATE_FILE = "state.json"
 HEADERS = {
     "User-Agent": (
@@ -83,7 +73,7 @@ def lire_prix(valeur):
 
 
 def verifier(url):
-    """Retourne (prix, en_stock) de la meilleure offre en stock, ou None."""
+    """Retourne le prix de la moins chère des offres en stock, ou None."""
     r = requests.get(url, headers=HEADERS, timeout=20)
     r.raise_for_status()
     blocs = re.findall(
