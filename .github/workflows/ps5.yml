@@ -26,5 +26,5 @@ jobs:
 
       - run: python bot.py
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TOKEN: ${{9089020097:AAHnjwFqETo_Q5tql5ZQQojW-9xcHCrJ-ok}}
+          TELEGRAM_CHAT_ID: ${{5765678240 }}
