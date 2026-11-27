@@ -11,6 +11,11 @@ BUDGET_MAX = 549.0  # en euros
 
 PRODUITS = {
     "PlayStation Direct - Bundle Astro Bot": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/astro-bot-bundle/",
+    "PlayStation Direct - Digital Slim (page modèle)": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/",
+    "PlayStation Direct - 30e anniversaire": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/30th-anniversary-limited-edition-bundle/",
+    "PlayStation Direct - Call of Duty Black Ops 6": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/call-of-duty-black-ops-6-bundle/",
+    "PlayStation Direct - Fortnite Cobalt Star": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/fortnite-cobalt-star-bundle/",
+    "PlayStation Direct - Digital + 2 manettes": "https://www.playstation.com/fr-fr/ps5/playstation-digital-edition-console-model-group-slim/product/playstation-5-digital-edition-two-dualsense-wireless-controllers-bundle/",
     "Leclerc - PS5 Slim Digital": "https://www.e.leclerc/fp/console-playstation-5-edition-numerique-modele-slim-ps5-0711719020837",
     "Leclerc - PS5 Slim Standard + manette": "https://www.e.leclerc/fp/offre-exclu-web-console-playstation-5-edition-standard-modele-slim-manette-sans-fil-dualsense-midnight-black-eur-ps5-3701439607637",
 }
@@ -113,6 +118,7 @@ def une_passe():
             telegram(f"🎮 PS5 DISPO !\n{nom}\nPrix : {prix:.2f} €\n{url}")
         etat[url] = dans_le_budget  # on se ré-arme quand ce n'est plus dispo
         print(f"[{nom}] prix={prix} dans_le_budget={dans_le_budget}")
+        time.sleep(1)  # petite pause entre deux sites
     sauver_etat(etat)
 
 
